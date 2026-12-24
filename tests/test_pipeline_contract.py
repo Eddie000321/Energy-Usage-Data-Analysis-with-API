@@ -41,6 +41,7 @@ def personal_row(month: str, electricity: str) -> dict[str, str]:
         "GUS": "20",
         "WUS": "3",
         "HUS": "2",
+        "CNT": "10",
     }
 
 
@@ -74,6 +75,25 @@ class PipelineContractTests(unittest.TestCase):
                     "row": [individual],
                 }
             },
+        )
+
+    def test_fetch_month_reads_the_field_names_used_since_2026(self) -> None:
+        new_names = {old: new for new, old in fetch_energy_data.RENAMED_FIELDS.items()}
+        renamed = {
+            new_names[name]: value for name, value in personal_row("01", "100").items()
+        }
+        self.assertIn("MBR_TYPE", renamed)
+        self.assertNotIn("MM_TYPE", renamed)
+        response = Mock()
+        response.json.return_value = api_payload(
+            {**renamed, "MBR_TYPE": "단체"}, renamed
+        )
+
+        with patch.object(fetch_energy_data.requests, "get", return_value=response):
+            result = fetch_energy_data.fetch_month(2024, 1, api_key="test-key")
+
+        self.assertEqual(
+            result[fetch_energy_data.DATASET]["row"], [personal_row("01", "100")]
         )
 
     def test_save_payload_is_idempotent(self) -> None:
@@ -136,6 +156,7 @@ class PipelineContractTests(unittest.TestCase):
                     "gas_m3",
                     "water_m3",
                     "district_heating",
+                    "members",
                     "date",
                     "season",
                     "total_usage",
@@ -151,6 +172,7 @@ class PipelineContractTests(unittest.TestCase):
                         "gas_m3": 20.0,
                         "water_m3": 3.0,
                         "district_heating": 2.0,
+                        "members": 10,
                         "date": "2024-01-01",
                         "season": "겨울",
                         "total_usage": 125.0,
@@ -162,6 +184,7 @@ class PipelineContractTests(unittest.TestCase):
                         "gas_m3": 20.0,
                         "water_m3": 3.0,
                         "district_heating": 2.0,
+                        "members": 10,
                         "date": "2024-02-01",
                         "season": "겨울",
                         "total_usage": 225.0,

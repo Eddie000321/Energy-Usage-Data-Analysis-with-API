@@ -32,6 +32,7 @@ def parse_records(payload: dict) -> list[dict]:
             "gas_m3": float(row["GUS"]),
             "water_m3": float(row["WUS"]),
             "district_heating": float(row["HUS"]),
+            "members": int(row["CNT"]),
         }
         for row in rows
         if row.get("MM_TYPE") == "개인"

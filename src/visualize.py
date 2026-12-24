@@ -13,6 +13,12 @@ import pandas as pd
 FIGURES_DIR = Path("reports") / "figures"
 PROCESSED_DATA_DIR = Path("data") / "processed"
 
+# Months the source published with only part of the members' use. In the December
+# 2024 record the members' own previous-year electricity is 138 million kWh, but
+# December 2023 was published as 271 million. The December 2025 record puts
+# December 2024 at 279 million, against the 135 million published for it.
+PARTIAL_MONTHS = {(2024, 12)}
+
 PREFERRED_FONTS = [
     "AppleGothic",
     "Malgun Gothic",
@@ -44,13 +50,20 @@ def load_processed_data() -> pd.DataFrame:
     return pd.read_csv(path, parse_dates=["date"])
 
 
+def comparable_annual_totals(df: pd.DataFrame) -> pd.DataFrame:
+    """Sum the same months for every year, leaving out any month that is partial in one of them."""
+    partial = {month for _, month in PARTIAL_MONTHS}
+    same_months = df[~df["month"].isin(partial)]
+    return same_months.groupby("year", as_index=False)["total_usage"].sum()
+
+
 def plot_annual_total(df: pd.DataFrame) -> None:
-    annual = df.groupby("year", as_index=False)["total_usage"].sum()
+    annual = comparable_annual_totals(df)
 
     plt.figure(figsize=(10, 6))
     plt.plot(annual["year"], annual["total_usage"], marker="o")
     plt.title("연도별 과제용 단순 합계 변화 - 2212")
-    plt.xlabel("연도")
+    plt.xlabel("연도 (매년 1~11월 합계)")
     plt.ylabel("서로 다른 원 단위 수치의 단순 합계")
     plt.grid(True, linestyle="--", alpha=0.5)
 
