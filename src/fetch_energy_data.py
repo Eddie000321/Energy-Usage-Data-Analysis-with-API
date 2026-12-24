@@ -20,6 +20,36 @@ ROW_START = 1
 ROW_END = 1000
 RAW_DATA_DIR = Path("data") / "raw"
 
+# The service renamed every field in 2026. Rows are saved under the original
+# names, so new files match the ones already in data/raw.
+RENAMED_FIELDS = {
+    "YR": "YEAR",
+    "MM": "MON",
+    "MBR_TYPE": "MM_TYPE",
+    "NOCS": "CNT",
+    "PRVTM_NOW_USQTY": "EUS",
+    "PRVTM_PRVYR_USQTY": "EUS1",
+    "PRVTM_BELAYEAR_USQTY": "EUS2",
+    "WHOL_PRVTM_AMOUNTCH": "ECO2_1",
+    "WHOL_PRVTM_CRBN_AMOUNTCH": "ECO2_2",
+    "GAS_THYEAR_USQTY": "GUS",
+    "GAS_PRVYR_USQTY": "GUS1",
+    "GAS_BELAYEAR_USQTY": "GUS2",
+    "WHOL_GAS_AMOUNTCH": "GCO2_1",
+    "WHOL_GAS_CRBN_AMOUNTCH": "GCO2_2",
+    "WTSPL_THYEAR_USQTY": "WUS",
+    "WTSPL_PRVYR_USQTY": "WUS1",
+    "WTSPL_BELAYEAR_USQTY": "WUS2",
+    "WHOL_WTSPL_AMOUNTCH": "WCO2_1",
+    "WHOL_WTSPL_CRBN_AMOUNTCH": "WCO2_2",
+    "RGN_HEAT_THYEAR_USQTY": "HUS",
+    "RGN_HEAT_PRVYR_USQTY": "HUS1",
+    "RGN_HEAT_BELAYEAR_USQTY": "HUS2",
+    "WHOL_RGN_HEAT_AMOUNTCH": "HCO2_1",
+    "WHOL_RGN_HEAT_CRBN_AMOUNTCH": "HCO2_2",
+    "REG_YMD": "REG_DATE",
+}
+
 
 def get_api_key() -> str:
     api_key = os.environ.get("SEOUL_OPEN_API_KEY")
@@ -55,9 +85,11 @@ def validate_response(payload: dict) -> dict:
 
 
 def extract_personal_rows(section: dict) -> list[dict]:
-    personal_rows = [
-        row for row in section.get("row", []) if row.get("MM_TYPE") == "개인"
+    rows = [
+        {RENAMED_FIELDS.get(name, name): value for name, value in row.items()}
+        for row in section.get("row", [])
     ]
+    personal_rows = [row for row in rows if row.get("MM_TYPE") == "개인"]
     if not personal_rows:
         raise ValueError("개인 유형 데이터가 비어 있습니다.")
     return personal_rows

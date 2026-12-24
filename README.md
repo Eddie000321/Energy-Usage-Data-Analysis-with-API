@@ -7,7 +7,7 @@ household-category aggregate data.**
 [![Portfolio entry](https://img.shields.io/badge/Portfolio-Project_Entry-006f9c)](https://eddie000321.github.io/#project-energy-usage-data-pipeline)
 ![Python](https://img.shields.io/badge/Python-data_pipeline-3776AB?logo=python&logoColor=white)
 ![Coverage](https://img.shields.io/badge/data-120_months-006f9c)
-![Tests](https://img.shields.io/badge/tests-11_network--free-587812)
+![Tests](https://img.shields.io/badge/tests-13_network--free-587812)
 
 The project collects, validates, transforms, and visualizes Seoul Eco-Mileage
 energy usage statistics for the `개인` (household) category from January 2015
@@ -21,6 +21,9 @@ recomputed from the checked-in 120-month dataset.
 | ![Annual source-value sum across electricity, gas, water, and district heating](reports/figures/annual_total_energy_2212.png) | ![Mean monthly aggregate gas values grouped by season](reports/figures/seasonal_gas_usage.png) |
 
 > The annual figure adds source values without unit conversion and is not a normalized energy measure.
+> It adds up January to November of every year, because the source's December 2024 record holds only
+> about half of the members' electricity and water use. The average number of members grew by about as
+> much (52%) as the sum (51%), so the rise is not a rise per member.
 > The seasonal figure is based on monthly aggregate
 > values and is not a per-household average.
 
