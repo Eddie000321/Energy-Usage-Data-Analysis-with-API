@@ -52,5 +52,8 @@ jobs:
       - name: Check installed dependencies
         run: python -m pip check
 
+      # CVE-2026-137940 is ignored because no Pillow release fixes it yet (checked
+      # 2026-12-24). It is a crash in ImageMath, which neither this project nor
+      # Matplotlib uses. Remove the option once a fixed Pillow is released.
       - name: Audit dependencies
-        run: python -m pip_audit -r requirements.txt
+        run: python -m pip_audit -r requirements.txt --ignore-vuln CVE-2026-137940
